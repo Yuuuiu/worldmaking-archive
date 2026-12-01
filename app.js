@@ -219,6 +219,9 @@
   var showreel = document.getElementById("showreel");
   var dialogTriggers = new WeakMap();
   var projectDialogIndex = -1;
+  var lightboxItems = [];
+  var lightboxIndex = 0;
+  var previousHash = "";
 
   function getProject(id) {
     return projects.find(function (project) { return project.id === id; });
@@ -247,6 +250,7 @@
     var status = document.getElementById("screenStatus");
     var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     var selected = 1;
+    var availableIndices = screeningEntries.map(function (entry, index) { return index; });
     var pendingPlayback = 0;
     var swipeStart = null;
     var revealAnimation;
@@ -284,6 +288,7 @@
         image.src = entry.image;
         image.alt = entry.alt;
       }
+      motion.poster = entry.image;
       if (announce && !reducedMotion.matches) {
         if (revealAnimation) { revealAnimation.cancel(); }
         revealAnimation = image.animate([
@@ -294,20 +299,35 @@
       title.textContent = project.title;
       type.textContent = entry.type;
       tagline.textContent = entry.tagline;
-      position.textContent = number + " / " + String(screeningEntries.length).padStart(2, "0");
+      var filteredPosition = availableIndices.indexOf(selected) + 1;
+      position.textContent = String(filteredPosition).padStart(2, "0") + " / " + String(availableIndices.length).padStart(2, "0");
       open.dataset.openProject = entry.id;
       buttons.forEach(function (button, buttonIndex) {
         button.setAttribute("aria-pressed", String(buttonIndex === selected));
       });
-      if (announce) { status.textContent = project.title + "，第 " + (selected + 1) + " 部，共 " + screeningEntries.length + " 部。"; }
+      if (announce) { status.textContent = project.title + "，第 " + filteredPosition + " 部，共 " + availableIndices.length + " 部。"; }
     }
 
     section.addEventListener("click", function (event) {
+      var filter = event.target.closest("[data-screen-filter]");
+      if (filter) {
+        availableIndices = screeningEntries.map(function (entry, index) { return index; }).filter(function (index) {
+          return filter.dataset.screenFilter === "all" || getProject(screeningEntries[index].id).category === filter.dataset.screenFilter;
+        });
+        buttons.forEach(function (button, index) { button.hidden = !availableIndices.includes(index); });
+        section.querySelectorAll("[data-screen-filter]").forEach(function (button) { button.setAttribute("aria-pressed", String(button === filter)); });
+        showEntry(availableIndices.includes(selected) ? selected : availableIndices[0], true);
+        return;
+      }
       var item = event.target.closest("[data-screen-index]");
       if (item) { showEntry(Number(item.dataset.screenIndex), true); }
       var step = event.target.closest("[data-screen-step]");
-      if (step) { showEntry(selected + Number(step.dataset.screenStep), true); }
+      if (step) { moveScreening(Number(step.dataset.screenStep)); }
     });
+    function moveScreening(direction) {
+      var next = (availableIndices.indexOf(selected) + direction + availableIndices.length) % availableIndices.length;
+      showEntry(availableIndices[next], true);
+    }
     list.addEventListener("keydown", function (event) {
       var directions = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 };
       var direction = directions[event.key];
@@ -315,7 +335,7 @@
       event.preventDefault();
       var focused = buttons.indexOf(event.target);
       if (focused < 0) { return; }
-      showEntry(focused + direction, true);
+      moveScreening(direction);
       buttons[selected].focus({ preventScroll: true });
       buttons[selected].scrollIntoView({ block: "nearest", inline: "nearest" });
     });
@@ -329,7 +349,7 @@
       var dy = event.clientY - swipeStart.y;
       swipeStart = null;
       if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy) * 1.35) {
-        showEntry(selected + (dx < 0 ? 1 : -1), true);
+        moveScreening(dx < 0 ? 1 : -1);
       }
     });
     stage.addEventListener("pointercancel", function () { swipeStart = null; });
@@ -374,7 +394,7 @@
     projectGrid.innerHTML = projects.map(function (project) {
       return '<button class="project-card" type="button" data-open-project="' + escapeHtml(project.id) + '" aria-haspopup="dialog" aria-label="打开《' + escapeHtml(project.title) + '》档案">' +
         '<span class="project-visual"><img src="' + escapeHtml(project.cover) + '" alt="' + escapeHtml(project.alt) + '" loading="lazy"><span class="project-open" aria-hidden="true">↗</span></span>' +
-        '<span class="project-meta"><span class="project-title">' + escapeHtml(project.title) + '</span><span class="project-year">' + escapeHtml(project.year) + '</span><span class="project-type">' + escapeHtml(project.en) + ' / ' + escapeHtml(project.type) + '</span><span class="project-award">' + escapeHtml(project.credit) + '</span></span>' +
+        '<span class="project-meta"><span class="project-title">' + escapeHtml(project.title) + '</span><span class="project-type">' + escapeHtml(project.year) + ' / ' + escapeHtml(project.type) + '</span></span>' +
         '</button>';
     }).join("");
   }
@@ -530,6 +550,8 @@
     var previousVideo = projectDialog.querySelector("video");
     if (previousVideo) { previousVideo.pause(); }
     projectDialogIndex = projects.indexOf(project);
+    if (!projectDialog.open) { previousHash = location.hash.startsWith("#work=") ? "" : location.hash; }
+    history.replaceState(null, "", location.pathname + location.search + "#work=" + encodeURIComponent(id));
     document.getElementById("dialogKicker").textContent =
       "作品档案 · " + String(projectDialogIndex + 1).padStart(2, "0") + " / " + projects.length;
     var gallery = project.gallery.map(function (item) {
@@ -537,7 +559,7 @@
     }).join("");
     var study = project.study;
     var visual = study
-      ? '<figure class="case-video"><video controls playsinline preload="none" aria-label="' + escapeHtml(study.caption) + '" poster="' + escapeHtml(study.poster) + '" src="' + escapeHtml(study.video) + '">当前浏览器无法播放此视频。</video><figcaption>' + escapeHtml(study.caption) + '</figcaption></figure>'
+      ? '<figure class="case-video"><video controls playsinline preload="metadata" aria-label="' + escapeHtml(study.caption) + '" poster="' + escapeHtml(study.poster) + '" src="' + escapeHtml(study.video) + '">当前浏览器无法播放此视频。</video><figcaption>' + escapeHtml(study.caption) + '</figcaption></figure>'
       : imageButton(project.cover, project.title, "dialog-hero-image", project.alt);
     document.getElementById("dialogContent").innerHTML =
       '<div class="dialog-hero' + (study ? ' has-study' : '') + '">' + visual +
@@ -555,20 +577,30 @@
 
   function openLightbox(src, caption, trigger) {
     dialogTriggers.set(lightboxDialog, trigger || document.activeElement);
-    var image = document.getElementById("lightboxImage");
-    image.src = src;
-    image.alt = caption || "作品图像";
-    document.getElementById("lightboxCaption").textContent = caption || "";
+    var container = trigger && trigger.closest("#atlasGrid, .dialog-gallery, .case-flow, #processStrip");
+    lightboxItems = container ? Array.from(container.querySelectorAll("[data-image]")).map(function (item) {
+      return { src: item.dataset.image, caption: item.dataset.caption || item.getAttribute("alt") || "" };
+    }) : [{ src: src, caption: caption }];
+    lightboxIndex = Math.max(0, lightboxItems.findIndex(function (item) { return item.src === src; }));
+    showLightboxItem();
     lightboxDialog.showModal();
     document.body.classList.add("dialog-open");
+  }
+  function showLightboxItem() {
+    var item = lightboxItems[lightboxIndex];
+    var image = document.getElementById("lightboxImage");
+    image.src = item.src;
+    image.alt = item.caption || "作品图像";
+    document.getElementById("lightboxCaption").textContent = item.caption + (lightboxItems.length > 1 ? "  ·  " + (lightboxIndex + 1) + " / " + lightboxItems.length : "");
+    lightboxDialog.querySelectorAll("[data-lightbox-step]").forEach(function (button) { button.hidden = lightboxItems.length < 2; });
   }
 
   function closeDialog(dialog) {
     if (dialog && dialog.open) { dialog.close(); }
   }
 
-  renderFeatured();
   renderProjects();
+  document.querySelectorAll(".project-card").forEach(function (card) { card.hidden = !getProject(card.dataset.openProject).feature; });
   renderProcess();
   renderAtlas();
   renderConstellation();
@@ -595,6 +627,19 @@
   }
 
   document.addEventListener("click", function (event) {
+    var lightboxStep = event.target.closest("[data-lightbox-step]");
+    if (lightboxStep && lightboxDialog.open) {
+      lightboxIndex = (lightboxIndex + Number(lightboxStep.dataset.lightboxStep) + lightboxItems.length) % lightboxItems.length;
+      showLightboxItem();
+      return;
+    }
+    var view = event.target.closest("[data-view]");
+    if (view) {
+      document.getElementById("starView").hidden = view.dataset.view !== "star";
+      document.getElementById("gridView").hidden = view.dataset.view !== "grid";
+      document.querySelectorAll("[data-view]").forEach(function (button) { button.setAttribute("aria-pressed", String(button === view)); });
+      return;
+    }
     var projectStep = event.target.closest("[data-project-step]");
     if (projectStep && projectDialog.open) {
       var nextIndex = (projectDialogIndex + Number(projectStep.dataset.projectStep) + projects.length) % projects.length;
@@ -634,15 +679,17 @@
         button.setAttribute("aria-pressed", active ? "true" : "false");
       });
       document.querySelectorAll(".project-card").forEach(function (card) {
-        card.hidden = value !== "all" && getProject(card.dataset.openProject).category !== value;
+        var project = getProject(card.dataset.openProject);
+        card.hidden = value === "featured" ? !project.feature : value !== "all" && project.category !== value;
       });
       return;
     }
     var copyButton = event.target.closest("[data-copy]");
     if (copyButton) {
       var text = copyButton.getAttribute("data-copy");
+      var originalLabel = copyButton.textContent;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { copyButton.innerHTML = "已复制 <span>✓</span>"; }).catch(function () {});
+        navigator.clipboard.writeText(text).then(function () { copyButton.textContent = "已复制 ✓"; window.setTimeout(function () { copyButton.textContent = originalLabel; }, 1500); }).catch(function () { copyButton.textContent = "复制失败"; });
       } else {
         var helper = document.createElement("textarea");
         helper.value = text;
@@ -650,9 +697,9 @@
         helper.select();
         document.execCommand("copy");
         helper.remove();
-        copyButton.innerHTML = "已复制 <span>✓</span>";
+        copyButton.textContent = "已复制 ✓";
+        window.setTimeout(function () { copyButton.textContent = originalLabel; }, 1500);
       }
-      window.setTimeout(function () { copyButton.innerHTML = "复制微信号 <span>＋</span>"; }, 1500);
     }
   });
 
@@ -666,6 +713,7 @@
       if (dialog === projectDialog) {
         var video = projectDialog.querySelector("video");
         if (video) { video.pause(); }
+        if (location.hash.startsWith("#work=")) { history.replaceState(null, "", location.pathname + location.search + previousHash); }
       }
       var trigger = dialogTriggers.get(dialog);
       if (trigger && trigger.isConnected) { trigger.focus({ preventScroll: true }); }
@@ -675,6 +723,20 @@
       if (event.target === dialog) { dialog.close(); }
     });
   });
+  lightboxDialog.addEventListener("keydown", function (event) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") { return; }
+    event.preventDefault();
+    lightboxIndex = (lightboxIndex + (event.key === "ArrowRight" ? 1 : -1) + lightboxItems.length) % lightboxItems.length;
+    showLightboxItem();
+  });
+  function openHashProject() {
+    if (!location.hash.startsWith("#work=")) { return; }
+    var requestedId;
+    try { requestedId = decodeURIComponent(location.hash.slice(6)); } catch (error) { requestedId = ""; }
+    if (getProject(requestedId)) { openProject(requestedId); }
+  }
+  window.addEventListener("hashchange", openHashProject);
+  openHashProject();
 
   var menuToggle = document.getElementById("menuToggle");
   var mainNav = document.getElementById("mainNav");
