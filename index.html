@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111319">
+  <meta name="description" content="造境档案：陈锦育的生成影像、交互装置与视觉实验。">
+  <meta property="og:title" content="造境档案｜WORLDMAKING ARCHIVE">
+  <meta property="og:description" content="把想象变成可以进入的现场。">
+  <meta property="og:image" content="assets/images/projects/ironfire.jpg">
+  <title>造境档案｜WORLDMAKING ARCHIVE — 陈锦育</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23101329'/%3E%3Cpath d='M32 8l5.7 17.3L56 32l-18.3 6.7L32 56l-5.7-17.3L8 32l18.3-6.7z' fill='%23cbb9ff'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%239beaff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=20261201.2">
+  <link rel="stylesheet" href="screening.css?v=1">
+  <link rel="stylesheet" href="worlds.css?v=1">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scroll-meter" aria-hidden="true"><span id="scrollMeter"></span></div>
+
+  <header class="topbar">
+    <a class="wordmark" href="#home" aria-label="造境档案，返回首页">
+      <span class="wordmark-seal">造</span>
+      <span class="wordmark-text">造境档案<small>WORLDMAKING ARCHIVE</small></span>
+    </a>
+    <nav class="main-nav" id="mainNav" aria-label="主导航">
+      <a href="#featured">作品</a>
+      <a href="#constellation">星图</a>
+      <a href="#workbench">幕后</a>
+      <a class="mobile-contact" href="#about">关于与联系</a>
+    </nav>
+    <a class="top-cta" href="#about">关于与联系 <span aria-hidden="true">↗</span></a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="mainNav">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <main>
+    <section class="screening" id="home" aria-labelledby="heroTitle">
+      <div class="screening-inner">
+        <div class="screening-masthead">
+          <div>
+            <p class="screening-wordmark">陈锦育的数字世界 <span aria-hidden="true">✳</span></p>
+            <h1 id="heroTitle">造境档案</h1>
+            <p class="screening-intro">在影像与交互之间，<br>寻找想象发生的地方。</p>
+          </div>
+          <div class="screening-profile">
+            <a href="#about">陈锦育 <span aria-hidden="true">↗</span></a>
+            <p>生成影像与交互装置</p>
+            <button type="button" data-open-reel><span aria-hidden="true">▷</span> 播放 60 秒作品选集</button>
+          </div>
+        </div>
+
+        <div class="screening-grid">
+          <div class="screening-stage" id="screenStage">
+            <img class="screening-image" id="screenImage" src="assets/images/projects/ironfire-screen.jpg" alt="金色粒子聚成一朵莲花" fetchpriority="high">
+            <video class="screening-motion" id="screenMotion" muted playsinline loop preload="none" aria-hidden="true"></video>
+            <div class="screening-shade" aria-hidden="true"></div>
+            <div class="screening-caption">
+              <div class="screening-caption-copy">
+                <p id="screenType">交互装置 · TouchDesigner</p>
+                <h2 id="screenTitle">铁火生花</h2>
+                <p id="screenTagline">将打铁花转译为手势驱动的粒子。</p>
+              </div>
+              <div class="screening-actions">
+                <button id="screenPlay" class="screening-play" type="button" aria-pressed="false"><span aria-hidden="true">▷</span><span>播放片段</span></button>
+                <button id="screenOpen" class="screening-open" type="button" data-open-project="ironfire" aria-haspopup="dialog">查看案例 <span aria-hidden="true">↗</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="screening-rail" aria-labelledby="screenListTitle">
+            <div class="screening-rail-head">
+              <h2 id="screenListTitle">选择一个世界</h2>
+              <span id="screenPosition">01 / 04</span>
+            </div>
+            <div class="screening-list" id="screenList"></div>
+            <div class="screening-navigation" aria-label="切换放映片目">
+              <button type="button" data-screen-step="-1" aria-label="上一部">←</button>
+              <button type="button" data-screen-step="1" aria-label="下一部">→</button>
+            </div>
+          </div>
+        </div>
+        <p id="screenStatus" class="sr-only" aria-live="polite"></p>
+        <div class="screening-footer">
+          <span>武汉传媒学院 · 数字媒体艺术 · 2027 届</span>
+          <a href="#featured">浏览精选作品 <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="featured section-pad" id="featured" aria-labelledby="featuredTitle">
+      <div class="section-heading">
+        <h2 id="featuredTitle">精选案例</h2>
+        <a class="featured-more" href="#collection">浏览全部 12 个项目 <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="featured-grid" id="featuredGrid"></div>
+    </section>
+
+    <section class="collection section-pad" id="collection" aria-labelledby="collectionTitle">
+      <div class="section-heading">
+        <h2 id="collectionTitle">完整档案</h2>
+      </div>
+
+      <div class="collection-toolbar">
+        <div class="filter-list" role="group" aria-label="筛选作品">
+          <button class="filter-button active" type="button" data-project-filter="all" aria-pressed="true">全部 <span>12</span></button>
+          <button class="filter-button" type="button" data-project-filter="image" aria-pressed="false">影像作品 <span>5</span></button>
+          <button class="filter-button" type="button" data-project-filter="interactive" aria-pressed="false">交互现场 <span>5</span></button>
+          <button class="filter-button" type="button" data-project-filter="visual" aria-pressed="false">视觉系统 <span>2</span></button>
+        </div>
+      </div>
+      <div class="project-grid" id="projectGrid" aria-live="polite"></div>
+    </section>
+
+    <section class="constellation section-pad" id="constellation" aria-labelledby="constellationTitle">
+      <div class="section-heading">
+        <h2 id="constellationTitle">作品星图<span class="heading-period" aria-hidden="true">✦</span></h2>
+        <p class="section-aside">选择星点，预览作品和我在其中的分工。</p>
+      </div>
+      <div class="constellation-toolbar">
+        <ul class="star-legend" aria-label="星点颜色代表的作品类型">
+          <li data-category="image">影像作品</li>
+          <li data-category="interactive">交互装置</li>
+          <li data-category="visual">视觉设计</li>
+        </ul>
+        <button type="button" data-reset-constellation>回到初始位置 <b aria-hidden="true">↺</b></button>
+      </div>
+      <div class="constellation-layout">
+        <div class="starfield-viewport" id="starfieldViewport" role="group" aria-label="可拖动的作品星图">
+          <div class="starfield">
+            <div class="nebula nebula-a" aria-hidden="true"></div>
+            <div class="nebula nebula-b" aria-hidden="true"></div>
+            <div class="star-world" id="starWorld">
+              <svg class="star-lines" id="starLines" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"></svg>
+              <button class="star-core" type="button" data-star-project="xiuzang" aria-label="预览精选项目《绣藏》">
+                <i aria-hidden="true">✦</i><span>绣藏</span>
+              </button>
+              <div class="star-nodes" id="starNodes"></div>
+            </div>
+          </div>
+          <p class="star-hint"><span class="star-hint-desktop">拖动空白处移动星图</span><span class="star-hint-mobile">轻点星点 · 左右滑动星图</span></p>
+        </div>
+        <div class="star-preview" aria-labelledby="starPreviewTitle">
+          <img id="starPreviewImage" src="assets/images/projects/ironfire.jpg" alt="" loading="lazy">
+          <div class="star-preview-copy">
+            <p id="starPreviewType"></p>
+            <h3 id="starPreviewTitle">铁火生花</h3>
+            <p id="starPreviewRole"></p>
+            <p id="starPreviewDescription"></p>
+            <button class="star-preview-action" id="starPreviewAction" type="button" data-open-project="ironfire" aria-haspopup="dialog">查看项目档案 <span aria-hidden="true">↗</span></button>
+          </div>
+          <p class="sr-only" id="starPreviewStatus" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="manifesto" aria-label="创作理念">
+      <div class="manifesto-lines" aria-hidden="true"></div>
+      <p class="manifesto-copy reveal">从一个画面出发，<br>做一个<span>可以走进去的世界。</span></p>
+      <div class="manifesto-bottom">
+        <span>WORLD BUILDING / 2023—2026</span>
+        <span>策划 → 生成 → 交互 → 成片</span>
+      </div>
+    </section>
+
+    <section class="workbench section-pad" id="workbench" aria-labelledby="workbenchTitle">
+      <div class="section-heading reveal">
+        <div>
+          <h2 id="workbenchTitle">制作现场<span class="heading-period">.</span></h2>
+        </div>
+        <p class="section-aside">成片之外，留下过程。<br>角色、分镜、节点与反复试验的痕迹。</p>
+      </div>
+      <div class="workbench-layout">
+        <div class="workbench-visual reveal">
+          <img src="assets/images/process/xiuzang-pv-flight.jpg" alt="《绣藏》PV 中飞兽掠过山脉的画面" loading="lazy">
+          <span class="image-label">FRAME STUDY / XIUZANG</span>
+          <span class="workbench-index">A—01</span>
+        </div>
+        <div class="workbench-side">
+          <p class="workbench-lead reveal">从世界观到最终镜头，<br>每一步都能被看见。</p>
+          <div class="process-strip" id="processStrip"></div>
+          <button class="underlined-button reveal" type="button" data-open-project="xiuzang">打开《绣藏》完整档案 <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+      <div class="workbench-footer"><span>概念 / 分镜 / 提示词 / 实时节点</span><span>PROCESS MATERIAL / 2026</span></div>
+    </section>
+
+    <section class="atlas section-pad" id="atlas" aria-labelledby="atlasTitle">
+      <div class="section-heading reveal">
+        <div>
+          <h2 id="atlasTitle">视觉索引<span class="heading-period">.</span></h2>
+        </div>
+        <p class="section-aside">散落在项目之外的视觉线索。<br>展板、角色、衍生品与交互界面。</p>
+      </div>
+      <div class="atlas-grid" id="atlasGrid"></div>
+      <div class="atlas-tail"><span>SELECTED MATERIALS</span><span>IMAGE INDEX / 2023—2026</span></div>
+    </section>
+
+    <section class="about section-pad" id="about" aria-labelledby="aboutTitle">
+      <div class="about-stamp reveal"><span>作者档案</span><b>CY—27</b><small>HANGZHOU · CN</small></div>
+      <div class="about-content">
+        <h2 id="aboutTitle" class="reveal">陈锦育<span> / </span>CHEN JINYU</h2>
+        <p class="about-copy reveal">数字媒体艺术创作者。关注生成式影像、交互装置与视觉叙事，习惯从概念、角色、分镜一路推进到动态画面与现场体验。</p>
+        <div class="about-facts reveal">
+          <div><span>FOCUS</span><b>AIGC 影像 / 新媒体交互</b></div>
+          <div><span>TOOLS</span><b>即梦 / Midjourney / TouchDesigner / AE</b></div>
+          <div><span>AVAILABLE</span><b>2027 届 · 实习 3—6 个月</b></div>
+          <div><span>AWARDS</span><b>国家级奖项 4 项</b></div>
+        </div>
+        <div class="about-links reveal">
+          <a href="mailto:1426263349@qq.com">1426263349@qq.com <span>↗</span></a>
+          <a href="tel:17377121184">17377121184 <span>↗</span></a>
+          <button type="button" data-copy="17377121184">复制微信号 <span>＋</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="footer-mark" href="#home">造境档案<span>WORLDMAKING ARCHIVE</span></a>
+    <p>把想象变成可以进入的现场。</p>
+    <div><span>© 2026 CHEN JINYU</span><a href="#home">回到顶部 ↑</a></div>
+  </footer>
+
+  <dialog class="project-dialog" id="projectDialog" aria-label="项目档案">
+    <div class="dialog-shell">
+      <div class="dialog-top">
+        <span id="dialogKicker">项目案例</span>
+        <div class="dialog-controls">
+          <button class="icon-button" type="button" data-project-step="-1" aria-label="上一个项目">←</button>
+          <button class="icon-button" type="button" data-project-step="1" aria-label="下一个项目">→</button>
+          <button class="icon-button" type="button" data-close-dialog aria-label="关闭档案" autofocus>×</button>
+        </div>
+      </div>
+      <div class="dialog-content" id="dialogContent"></div>
+    </div>
+  </dialog>
+  <dialog class="media-dialog" id="mediaDialog" aria-label="个人作品选集">
+    <div class="media-shell">
+      <div class="dialog-top"><span>SHOWREEL / 60 SEC</span><button class="icon-button" type="button" data-close-dialog aria-label="关闭视频">×</button></div>
+      <video id="showreel" controls playsinline preload="none" poster="assets/images/projects/ironfire.jpg">
+        <source src="assets/video/showreel-720.mp4" type="video/mp4">
+        当前浏览器无法播放此视频。
+      </video>
+    </div>
+  </dialog>
+  <dialog class="lightbox-dialog" id="lightboxDialog" aria-label="查看大图">
+    <button class="lightbox-close icon-button" type="button" data-close-dialog aria-label="关闭大图">×</button>
+    <figure><img id="lightboxImage" src="" alt=""><figcaption id="lightboxCaption"></figcaption></figure>
+  </dialog>
+  <script src="app.js?v=20261201.4" defer></script>
+</body>
+</html>
