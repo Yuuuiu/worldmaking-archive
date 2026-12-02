@@ -10,7 +10,7 @@
   <meta property="og:image" content="assets/images/projects/ironfire.jpg">
   <title>造境档案｜WORLDMAKING ARCHIVE — 陈锦育</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23101329'/%3E%3Cpath d='M32 8l5.7 17.3L56 32l-18.3 6.7L32 56l-5.7-17.3L8 32l18.3-6.7z' fill='%23cbb9ff'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%239beaff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261201.6">
+  <link rel="stylesheet" href="styles.css?v=20261202.4">
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -25,8 +25,9 @@
       <a href="#featured">精选</a>
       <a href="#constellation">星图</a>
       <a href="#workbench">现场</a>
-      <a href="#about">联系</a>
+      <a href="#contact">联系</a>
     </nav>
+    <button class="sound-toggle" id="soundToggle" type="button" aria-label="暗房声音" aria-pressed="false">SOUND · OFF</button>
     <button class="top-cta" type="button" data-open-reel>播放 Showreel</button>
     <button class="menu-toggle" id="menuToggle" type="button" aria-label="打开导航" aria-expanded="false" aria-controls="mainNav">
       <span></span><span></span>
@@ -35,16 +36,19 @@
 
   <main>
     <section class="intro-reel" id="home" aria-labelledby="heroTitle">
-      <video id="introVideo" class="intro-video" data-src="assets/video/intro-montage.mp4" muted playsinline loop preload="metadata" poster="assets/images/projects/intro-montage.jpg" aria-hidden="true"></video>
+      <video id="introVideo" class="intro-video" data-src="assets/video/intro-montage.mp4" data-hd-src="assets/video/intro-montage-hd.mp4" muted playsinline loop preload="metadata" poster="assets/images/projects/intro-montage-hd.jpg" aria-hidden="true"></video>
       <div class="intro-reel-content">
-        <p class="intro-credit">CHEN JINYU <span aria-hidden="true">/</span> PORTFOLIO</p>
         <h1 id="heroTitle">造境档案</h1>
         <p class="intro-discipline">陈锦育 · 生成影像与交互装置</p>
-        <a class="intro-works" href="#featured">浏览精选作品 <span aria-hidden="true">↘</span></a>
       </div>
+      <div class="hud-top"><span>WORLDMAKING ♦ SHOWREEL '26</span><span class="hud-clock"><i aria-hidden="true"></i><span id="hudTime">00:00:00:00</span></span></div>
       <div class="intro-reel-controls">
-        <span>作品混剪 <span aria-hidden="true">/</span> 00:10</span>
-        <button id="introToggle" type="button" hidden><span aria-hidden="true">▷</span> <span>播放开场混剪</span></button>
+        <div class="hud-shot"><span id="hudChapter">01 / 08 · 铁火生花</span><strong id="hudTechnique">实时粒子</strong></div>
+        <div class="hud-actions">
+          <div class="hud-track" aria-hidden="true"><i id="hudProgress"></i></div>
+          <a href="#screening" class="intro-works">跳过序幕 · 进入展厅 ↘</a>
+          <button id="introToggle" type="button" hidden><span aria-hidden="true">▷</span> <span>播放开场混剪</span></button>
+        </div>
       </div>
     </section>
 
@@ -122,12 +126,14 @@
       <div class="chapter"><span>02 / CONSTELLATION</span><i></i><h2 id="constellationTitle">视觉索引</h2></div>
       <div class="view-switch" role="group" aria-label="选择浏览视图"><button type="button" data-view="star" aria-pressed="true">星图</button><button type="button" data-view="grid" aria-pressed="false">平铺</button></div>
       <div id="starView"><div class="constellation-toolbar">
-        <ul class="star-legend" aria-label="作品类型">
-          <li data-category="image">影像作品</li>
-          <li data-category="interactive">交互装置</li>
-          <li data-category="visual">视觉设计</li>
-        </ul>
-        <button type="button" data-reset-constellation>回到初始位置 <b aria-hidden="true">↺</b></button>
+        <div class="star-legend" role="group" aria-label="按作品类型高亮星点">
+          <button type="button" data-star-category="image" aria-pressed="false">影像作品</button>
+          <button type="button" data-star-category="interactive" aria-pressed="false">交互装置</button>
+          <button type="button" data-star-category="visual" aria-pressed="false">视觉设计</button>
+        </div>
+        <button type="button" data-reset-constellation>回到初始位置
+          <svg class="star-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 7a5.6 5.6 0 1 1 1 4.4M2.5 3.5V7H6"/></svg>
+        </button>
       </div>
       <div class="constellation-layout">
         <div class="starfield-viewport" id="starfieldViewport" role="group" aria-label="可拖动的作品星图">
@@ -136,8 +142,9 @@
             <div class="nebula nebula-b" aria-hidden="true"></div>
             <div class="star-world" id="starWorld">
               <svg class="star-lines" id="starLines" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"></svg>
-              <button class="star-core" type="button" data-star-project="xiuzang" aria-label="预览精选项目《绣藏》">
-                <i aria-hidden="true">✦</i><span>绣藏</span>
+              <button class="star-core" type="button" data-star-project="xiuzang" data-category="image" aria-label="预览精选项目《绣藏》">
+                <svg class="star-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="4.5"/><path d="M8 1v4m0 6v4M1 8h4m6 0h4"/></svg>
+                <span>绣藏</span>
               </button>
               <div class="star-nodes" id="starNodes"></div>
             </div>
@@ -159,9 +166,33 @@
       <div id="gridView" hidden><div class="atlas-grid" id="atlasGrid"></div></div>
     </section>
 
+    <section class="about section-pad" id="about" aria-labelledby="aboutTitle">
+      <div class="chapter"><span>ABOUT / THE MAKER</span><i></i><h2 id="aboutTitle">造境者</h2></div>
+      <div class="about-layout">
+        <div class="about-portrait">
+          <img src="assets/portrait-bw.jpg" alt="陈锦育的黑色卫衣黑白重影肖像" width="1152" height="1543" loading="lazy" decoding="async">
+          <img class="portrait-ghost" src="assets/portrait-bw.jpg" alt="" aria-hidden="true" width="1152" height="1543" loading="lazy" decoding="async">
+        </div>
+        <div class="about-copy">
+          <h3>陈锦育</h3>
+          <p class="about-focus">AIGC 影像 · 新媒体交互 · 视觉叙事</p>
+          <p>我用生成影像做叙事，也用实时交互把声、光与人的动作连在一起。创作常从地方文化、非遗纹样和现场体验出发。</p>
+          <ol class="maker-skills" aria-label="核心能力">
+            <li>世界观与角色设定</li><li>分镜与生成影像</li><li>实时粒子与手势交互</li><li>声音可视化与现场联动</li>
+          </ol>
+          <dl class="maker-data">
+            <div><dt>12+</dt><dd>归档作品</dd></div><div><dt>03</dt><dd>核心代表作</dd></div>
+            <div><dt>2027</dt><dd>武汉传媒学院 · 数字媒体艺术</dd></div>
+          </dl>
+          <p class="maker-tools">TouchDesigner　/　Processing　/　AIGC　/　FFmpeg</p>
+          <p class="maker-awards">国家级奖项 4 项</p>
+        </div>
+      </div>
+    </section>
+
     <section class="workbench section-pad" id="workbench" aria-labelledby="workbenchTitle">
       <div class="chapter"><span>03 / WORKBENCH</span><i></i><h2 id="workbenchTitle">制作现场</h2></div>
-      <div class="workbench-intro"><p>从一个画面出发，<br>做一个可以走进去的世界。</p><div><strong>陈锦育</strong><br>武汉传媒学院 · 数字媒体艺术<br>2027 届 · AIGC 影像 / 新媒体交互<br>国家级奖项 4 项</div></div>
+      <div class="workbench-intro"><p>从一个画面出发，<br>做一个可以走进去的世界。</p></div>
       <div class="workbench-layout">
         <div class="workbench-visual reveal">
           <img src="assets/images/process/xiuzang-pv-flight.jpg" alt="《绣藏》PV 中飞兽掠过山脉的画面" loading="lazy">
@@ -177,10 +208,10 @@
       <div class="workbench-footer"><span>概念 / 分镜 / 提示词 / 实时节点</span><span>PROCESS MATERIAL / 2026</span></div>
     </section>
 
-    <section class="about section-pad" id="about" aria-labelledby="aboutTitle">
+    <section class="contact section-pad" id="contact" aria-labelledby="contactTitle">
       <div class="chapter"><span>04 / CONTACT</span><i></i><h2>联系</h2></div>
       <p class="contact-intro">生成影像 / 交互装置 / 视觉叙事</p>
-      <h2 id="aboutTitle">让想象<br>继续发生<span>。</span></h2>
+      <h2 id="contactTitle">让想象<br>继续发生<span>。</span></h2>
       <div class="contact-bottom"><p>陈锦育 · 2027 届<br>武汉传媒学院 · 数字媒体艺术</p>
         <div class="contact-links">
           <div><a href="mailto:1426263349@qq.com">1426263349@qq.com</a><button type="button" data-copy="1426263349@qq.com">复制邮箱</button></div>
@@ -195,7 +226,7 @@
   <footer class="footer">
     <a class="footer-mark" href="#home">造境档案<span>WORLDMAKING ARCHIVE</span></a>
     <p>把想象变成可以进入的现场。</p>
-    <div><span>© 2026 CHEN JINYU</span><a href="#home">回到顶部 ↑</a></div>
+    <span>© 2026 CHEN JINYU</span>
   </footer>
 
   <dialog class="project-dialog" id="projectDialog" aria-label="项目档案">
@@ -224,6 +255,6 @@
     <button class="lightbox-close icon-button" type="button" data-close-dialog aria-label="关闭大图">×</button>
     <figure><img id="lightboxImage" src="" alt=""><figcaption id="lightboxCaption"></figcaption></figure><div class="lightbox-controls"><button type="button" data-lightbox-step="-1" aria-label="上一张">←</button><button type="button" data-lightbox-step="1" aria-label="下一张">→</button></div>
   </dialog>
-  <script src="app.js?v=20261201.6" defer></script>
+  <script src="app.js?v=20261202.4" defer></script>
 </body>
 </html>
