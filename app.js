@@ -233,8 +233,68 @@
     });
   }
 
+  function enableIntroReel() {
+    var video = document.getElementById("introVideo");
+    var button = document.getElementById("introToggle");
+    var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var wantsPlayback = !reducedMotion.matches && !(navigator.connection && navigator.connection.saveData);
+    var inView = !("IntersectionObserver" in window);
+    var playbackAttempt = 0;
+
+    function updateButton() {
+      button.firstElementChild.textContent = wantsPlayback ? "Ⅱ" : "▷";
+      button.lastElementChild.textContent = wantsPlayback ? "暂停开场混剪" : "播放开场混剪";
+    }
+
+    function syncPlayback() {
+      var shouldPlay = wantsPlayback && inView && !document.hidden && !document.querySelector("dialog[open]");
+      if (!shouldPlay) {
+        playbackAttempt += 1;
+        video.pause();
+        return;
+      }
+      if (!video.paused) { return; }
+      if (!video.hasAttribute("src")) { video.src = video.dataset.src; }
+      var attempt = ++playbackAttempt;
+      video.play().catch(function () {
+        if (attempt !== playbackAttempt) { return; }
+        wantsPlayback = false;
+        updateButton();
+      });
+    }
+
+    button.hidden = false;
+    updateButton();
+    button.addEventListener("click", function () {
+      wantsPlayback = !wantsPlayback;
+      updateButton();
+      syncPlayback();
+    });
+    document.addEventListener("visibilitychange", syncPlayback);
+    if (typeof reducedMotion.addEventListener === "function") {
+      reducedMotion.addEventListener("change", function () {
+        if (reducedMotion.matches) {
+          wantsPlayback = false;
+          updateButton();
+          syncPlayback();
+        }
+      });
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        inView = entries[0].isIntersecting && entries[0].intersectionRatio >= 0.2;
+        syncPlayback();
+      }, { threshold: 0.2 }).observe(video);
+    }
+    var dialogObserver = new MutationObserver(syncPlayback);
+    [projectDialog, mediaDialog, lightboxDialog].forEach(function (dialog) {
+      dialogObserver.observe(dialog, { attributeFilter: ["open"] });
+    });
+    syncPlayback();
+  }
+
   function enableScreening() {
-    var section = document.getElementById("home");
+    var section = document.getElementById("screening");
     var stage = document.getElementById("screenStage");
     var image = document.getElementById("screenImage");
     var motion = document.getElementById("screenMotion");
@@ -605,6 +665,7 @@
   renderAtlas();
   renderConstellation();
   enableConstellationInteraction();
+  enableIntroReel();
   var stopScreeningMotion = enableScreening();
 
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {

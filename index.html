@@ -10,7 +10,7 @@
   <meta property="og:image" content="assets/images/projects/ironfire.jpg">
   <title>造境档案｜WORLDMAKING ARCHIVE — 陈锦育</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23101329'/%3E%3Cpath d='M32 8l5.7 17.3L56 32l-18.3 6.7L32 56l-5.7-17.3L8 32l18.3-6.7z' fill='%23cbb9ff'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%239beaff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261201.5">
+  <link rel="stylesheet" href="styles.css?v=20261201.6">
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
@@ -34,14 +34,26 @@
   </header>
 
   <main>
-    <section class="screening" id="home" aria-labelledby="heroTitle">
+    <section class="intro-reel" id="home" aria-labelledby="heroTitle">
+      <video id="introVideo" class="intro-video" data-src="assets/video/intro-montage.mp4" muted playsinline loop preload="metadata" poster="assets/images/projects/intro-montage.jpg" aria-hidden="true"></video>
+      <div class="intro-reel-content">
+        <p class="intro-credit">CHEN JINYU <span aria-hidden="true">/</span> PORTFOLIO</p>
+        <h1 id="heroTitle">造境档案</h1>
+        <p class="intro-discipline">陈锦育 · 生成影像与交互装置</p>
+        <a class="intro-works" href="#featured">浏览精选作品 <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="intro-reel-controls">
+        <span>作品混剪 <span aria-hidden="true">/</span> 00:10</span>
+        <button id="introToggle" type="button" hidden><span aria-hidden="true">▷</span> <span>播放开场混剪</span></button>
+      </div>
+    </section>
+
+    <section class="screening" id="screening" aria-labelledby="screeningTitle">
       <div class="screening-inner">
         <div class="screening-masthead">
           <div>
-            <p class="screening-wordmark">CHEN JINYU / GENERATIVE IMAGE / INTERACTIVE ART</p>
-            <h1 id="heroTitle">造境档案</h1>
-            <p class="screening-intro">在影像与交互之间，<br>寻找想象发生的地方。</p>
-            <div class="screening-filters" role="group" aria-label="筛选首屏作品">
+            <h2 id="screeningTitle">放映室</h2>
+            <div class="screening-filters" role="group" aria-label="筛选放映作品">
               <button type="button" data-screen-filter="all" aria-pressed="true">全部</button>
               <button type="button" data-screen-filter="image" aria-pressed="false">生成影像</button>
               <button type="button" data-screen-filter="interactive" aria-pressed="false">交互现场</button>
@@ -62,7 +74,7 @@
             <div class="screening-caption">
               <div class="screening-caption-copy">
                 <p id="screenType">交互装置 · TouchDesigner</p>
-                <h2 id="screenTitle">铁火生花</h2>
+                <h3 id="screenTitle">铁火生花</h3>
                 <p id="screenTagline">将打铁花转译为手势驱动的粒子。</p>
               </div>
               <div class="screening-actions">
@@ -74,7 +86,7 @@
 
           <div class="screening-rail" aria-labelledby="screenListTitle">
             <div class="screening-rail-head">
-              <h2 id="screenListTitle">选择一个世界</h2>
+              <h3 id="screenListTitle">选择一个世界</h3>
               <span id="screenPosition">01 / 04</span>
             </div>
             <div class="screening-list" id="screenList"></div>
@@ -212,6 +224,6 @@
     <button class="lightbox-close icon-button" type="button" data-close-dialog aria-label="关闭大图">×</button>
     <figure><img id="lightboxImage" src="" alt=""><figcaption id="lightboxCaption"></figcaption></figure><div class="lightbox-controls"><button type="button" data-lightbox-step="-1" aria-label="上一张">←</button><button type="button" data-lightbox-step="1" aria-label="下一张">→</button></div>
   </dialog>
-  <script src="app.js?v=20261201.5" defer></script>
+  <script src="app.js?v=20261201.6" defer></script>
 </body>
 </html>
